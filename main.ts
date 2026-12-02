@@ -3,9 +3,11 @@
 //
 // The entry is one line: the excuse a microwave gives when it stops
 // heating food but keeps spinning. The program writes it to
-// $MAKEFUN_OUTPUT_DIR/entry.txt (default /output) and to entry.txt
-// next to this file for local checks. Deterministic, self-contained:
-// no network, no reads outside this repository.
+// $MAKEFUN_OUTPUT_DIR/entry.txt (default /output); it also tries to
+// leave a copy in entry.txt next to this file for local checks, but
+// that copy is best-effort — the grader mounts the repo read-only,
+// so a failed local copy must never fail the run. Deterministic,
+// self-contained: no network, no reads outside this repository.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -32,6 +34,13 @@ mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), ENTRY, "utf8");
 
 const here = dirname(fileURLToPath(import.meta.url));
-writeFileSync(join(here, "entry.txt"), ENTRY, "utf8");
+// Best-effort local copy for manual checks. The grader mounts the
+// repo read-only, so this write must never fail the run — the
+// $MAKEFUN_OUTPUT_DIR write above is the only required output.
+try {
+  writeFileSync(join(here, "entry.txt"), ENTRY, "utf8");
+} catch {
+  // Ignore: the entry is already written to the grader output dir.
+}
 
 console.log(`Wrote ${ENTRY.length}-char entry to ${join(outputDir, "entry.txt")}`);
